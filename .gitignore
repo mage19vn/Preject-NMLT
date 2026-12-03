@@ -1,0 +1,26 @@
+# Compiled C/C++ files
+*.o
+*.obj
+*.exe
+*.out
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.pdb
+*.ilk
+
+# Build directories
+build/
+cmake-build-*/
+
+# IDE and operating system files
+.vs/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Local test input
+test.inp
