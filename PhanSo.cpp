@@ -54,6 +54,10 @@ PhanSo PhanSo::operator/(const PhanSo& ps) {
     return *this * temp;
 }
 
+bool PhanSo::operator==(const PhanSo& ps) const {
+    return tu * ps.mau == ps.tu * mau;
+}
+
 PhanSo rutgon(const PhanSo& ps) {
     long long t = ps.tu;
     long long m = ps.mau;
@@ -66,4 +70,8 @@ PhanSo rutgon(const PhanSo& ps) {
     long long gcd = __gcd(t, m);
 
     return PhanSo(t/gcd, m/gcd);
+}
+
+bool isZero(const PhanSo& ps) {
+    return ps.tu == 0;
 }

@@ -1,7 +1,6 @@
 #ifndef PHANSO_H
 #define PHANSO_H
 
-#include<iostream>
 #include<bits/stdc++.h>
 using namespace std;
 
@@ -19,11 +18,10 @@ struct PhanSo {
     PhanSo operator*(const PhanSo& ps);
     PhanSo operator/(const PhanSo& ps);
 
+    bool operator==(const PhanSo& ps) const;
 };
 
 PhanSo rutgon(const PhanSo& ps);
-
-HonSo p2h(const PhanSo& ps);
-PhanSo h2p(const HonSo& hs);
+bool isZero(const PhanSo& ps);
 
 #endif
