@@ -1,7 +1,8 @@
-#include "Sophuc.h"
+#include "SoPhuc.h"
 #include "TienIchSoThuc.h"
 #include <stdexcept>
 #include <string>
+#include <cmath>
 using namespace std;
  
 SoPhuc::SoPhuc(double t, double a) {
@@ -15,13 +16,13 @@ SoPhuc  SoPhuc:: operator -(const SoPhuc& o) const {
 	return SoPhuc(thuc - o.thuc, ao - o.ao);
 }
 SoPhuc  SoPhuc:: operator *(const SoPhuc& o) const {
-	return SoPhuc(thuc * o.thuc, ao * o.ao);
+	return SoPhuc(thuc * o.thuc - ao * o.ao,thuc* o.ao +ao*o.thuc);
 }
 SoPhuc  SoPhuc:: operator /(const SoPhuc& o) const {
-	double mau = 0.thuc * o.thuc + o.ao * o.ao;
+	double mau = o.thuc * o.thuc + o.ao * o.ao;
 	if (laBang0(mau))
-		throw runtime_error("Loi: chia cho so phuc 0 +0i");
-	return SoPhuc((thuc * o.thuc + ao * o.ao)) / mau), (ao * o.thuc - thuc * o.ao) / mau);
+		throw runtime_error("Loi: chia cho so phuc 0 + 0i");
+	return SoPhuc((thuc * o.thuc + ao * o.ao) / mau), (ao * o.thuc - thuc * o.ao) / mau;
 }
 SoPhuc SoPhuc:: operator- ()const {
 	return SoPhuc(-thuc, -ao);
@@ -42,7 +43,7 @@ istream& operator >>(istream& is, SoPhuc& z) {
 ostream& operator <<(ostream& os, const SoPhuc& z) {
 	bool thucZero = laBang0(z.thuc);
 	bool aoZero = laBang0(z.ao);
-}
+
 if (aoZero) {
 	os << soThucToString(z.thuc);
 	return os;
@@ -59,7 +60,7 @@ if (thucZero) {
 }
 
 os << soThucToString(z.thuc)
-<< (z.ao < 0 ? "-" : "+")
+<< (z.ao < 0 ? "	-	" : "	+	")
 	<< phanAo;
 return os;
 }
