@@ -7,6 +7,7 @@
 #include <type_traits>
 #include <stdexcept>
 #include "MaTran.h"
+#include "PhanSo.h"
 
 using namespace std;
 
@@ -18,8 +19,10 @@ bool isZ(const T& x) {
     else if constexpr (is_floating_point_v<T>)
         return abs(x) < 1e-9;
 
-    else
+    else if constexpr (is_same_v<T, PhanSo>)
         return isZero(x);
+    else
+        return x.laZero();
 }
 
 template <typename T>
@@ -36,6 +39,13 @@ struct PhuongTrinh {
         : a(x), b(y), type(3), x1{}, x2{} {}
 
     void solve() {
+        type = 3;
+        x1 = Result{};
+        x2 = Result{};
+        if constexpr (is_floating_point_v<T>) {
+            if (!isfinite(a) || !isfinite(b))
+                throw overflow_error("Tran so: he so khong huu han");
+        }
         if (isZ(a)) {
             if (isZ(b))
                 type = 0;
@@ -48,6 +58,11 @@ struct PhuongTrinh {
             else
                 x1 = (T{} - b) / a;
 
+            if constexpr (is_arithmetic_v<Result>) {
+                if (!isfinite(x1))
+                    throw overflow_error("Tran so: nghiem khong huu han");
+                if (x1 == 0) x1 = 0;
+            }
             type = 2;
         }
     }
@@ -116,6 +131,7 @@ struct PhuongTrinh<MaTran> {
             cotTru[hang] = cot;
             hang++;
         }
+        if (hang > 0 && hang < n) return;
 
         for (int i = hang; i < n; i++) {
             for (int j = n; j < 2 * n; j++) {
@@ -129,7 +145,7 @@ struct PhuongTrinh<MaTran> {
         
         for (int i = 0; i < hang; i++) {
             for (int j = 0; j < n; j++)
-                x1.a[cotTru[i]][j] = mt[i][n + j];
+                x1.a[cotTru[i]][j] = mt[i][n + j] + 0.0;
         }
 
         type = (hang == n) ? 2 : 0;

@@ -13,10 +13,11 @@ struct PhanSo {
     friend istream& operator>>(istream& in, PhanSo& ps);
     friend ostream& operator<<(ostream& out, const PhanSo& ps);
 
-    PhanSo operator+(const PhanSo& ps);
-    PhanSo operator-(const PhanSo& ps);
-    PhanSo operator*(const PhanSo& ps);
-    PhanSo operator/(const PhanSo& ps);
+    PhanSo operator+(const PhanSo& ps) const;
+    PhanSo operator-(const PhanSo& ps) const;
+    PhanSo operator*(const PhanSo& ps) const;
+    PhanSo operator/(const PhanSo& ps) const;
+    PhanSo operator-() const;
 
     bool operator==(const PhanSo& ps) const;
 };

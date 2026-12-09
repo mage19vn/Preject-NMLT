@@ -20,9 +20,9 @@ SoPhuc  SoPhuc:: operator *(const SoPhuc& o) const {
 }
 SoPhuc  SoPhuc:: operator /(const SoPhuc& o) const {
 	double mau = o.thuc * o.thuc + o.ao * o.ao;
-	if (laBang0(mau))
+	if (o.laZero())
 		throw runtime_error("Loi: chia cho so phuc 0 + 0i");
-	return SoPhuc((thuc * o.thuc + ao * o.ao) / mau), (ao * o.thuc - thuc * o.ao) / mau;
+	return SoPhuc((thuc * o.thuc + ao * o.ao) / mau, (ao * o.thuc - thuc * o.ao) / mau);
 }
 SoPhuc SoPhuc:: operator- ()const {
 	return SoPhuc(-thuc, -ao);
@@ -38,6 +38,7 @@ bool SoPhuc::laZero() const {
 }
 istream& operator >>(istream& is, SoPhuc& z) {
 	is >> z.thuc >> z.ao;
+	if (is && (!isfinite(z.thuc) || !isfinite(z.ao))) is.setstate(ios::failbit);
 	return is;
 }
 ostream& operator <<(ostream& os, const SoPhuc& z) {
@@ -60,7 +61,7 @@ if (thucZero) {
 }
 
 os << soThucToString(z.thuc)
-<< (z.ao < 0 ? "	-	" : "	+	")
+<< (z.ao < 0 ? " - " : " + ")
 	<< phanAo;
 return os;
 }

@@ -10,18 +10,18 @@ const double EPSILON = 1e-9;
 
 //x có bằng (0) không (double không so sánh ==0 được vì có sai số)
 inline bool laBang0 (double x) {
-return fabs(x)<EPSILON
+return std::fabs(x)<EPSILON;
 }
 
 // xem a và b có bằng nhau không ?
 inline bool bangNhau (double a, double b){
-return laBang0(a-b)
+return laBang0(a-b);
 }
 
 //hàm đổi double sang chuỗi đẹp
-inline string soThucTostring (double x){
+inline std::string soThucToString (double x){
 if (laBang0(x)) x=0;
-ostringeam os;
+std::ostringstream os;
 os << x;
 return os.str();
 }

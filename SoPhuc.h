@@ -23,7 +23,7 @@ bool operator!= (const SoPhuc & o) const;
 bool laZero () const;
 };
 
-std::istream& operator>>(istream& is, SoPhuc& z);
-std::ostream& operator <<(ostream& os, const SoPhuc& z);
+std::istream& operator>>(std::istream& is, SoPhuc& z);
+std::ostream& operator <<(std::ostream& os, const SoPhuc& z);
 
 #endif

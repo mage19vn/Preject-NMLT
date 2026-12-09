@@ -10,16 +10,17 @@ HonSo::HonSo(long long n, long long t, long long m) : PhanSo(t, m) {
 PhanSo HonSo::toPhanSo() const {
 	if (phanNguyen == 0)
 		return PhanSo(tu, mau);
-	long long dau = (phanNguyen < 0) ? -1 : 1;
-	long long n = llabs(phanNguyen);
-	long long t = llabs(tu);
-	return PhanSo(dau * (n * mau + t), mau);
+	PhanSo wholePart(phanNguyen, 1), fractionalPart(tu, mau);
+	if ((phanNguyen < 0) == (tu < 0))
+		return wholePart + fractionalPart;
+	return wholePart - fractionalPart;
 }
 
 void HonSo::gan(const PhanSo& p) {
-	phanNguyen = p.tu / p.mau;
-	tu = p.tu % p.mau;
-	mau = p.mau;
+	PhanSo normalized = rutgon(p);
+	phanNguyen = normalized.tu / normalized.mau;
+	tu = normalized.tu % normalized.mau;
+	mau = normalized.mau;
 	if (phanNguyen != 0 && tu < 0) tu = -tu;
 	if (tu == 0) mau = 1;
 }
@@ -62,7 +63,7 @@ bool HonSo::laZero() const {
 
 istream& operator>>(istream& is, HonSo& h) {
 	long long n, t, m;
-	is >> n >> t >> m;
+	if (!(is >> n >> t >> m)) return is;
 	h = HonSo(n, t, m);
 	return is;
 }

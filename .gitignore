@@ -24,3 +24,22 @@ Thumbs.db
 
 # Local test input
 test.inp
+
+# Runtime history and Python test cache
+equation_history.txt
+lich_su.txt
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Code::Blocks generated files
+bin/
+obj/
+*.depend
+*.layout
+
+.vscode/
+.idea/
+*.log
+~$*.xlsx
+*.tmp

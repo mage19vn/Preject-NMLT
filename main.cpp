@@ -1,24 +1,52 @@
 #include<iostream>
 #include<limits>
+#include<fstream>
+#include<sstream>
 #include "Solver.h"
 #include "PhanSo.h"
+#include "HonSo.h"
+
+#include "SoPhuc.h"
 using namespace std;
+
+template <typename T>
+bool readCoefficient(T& x) {
+    if constexpr (is_arithmetic_v<T>) {
+        string token;
+        if (!(cin >> token)) return false;
+        istringstream input(token);
+        if (!(input >> x) || input.peek() != char_traits<char>::eof() ||
+            !isfinite(static_cast<double>(x))) {
+            cin.setstate(ios::failbit);
+            return false;
+        }
+    }
+    else if (!(cin >> x)) return false;
+    return true;
+}
 
 template <typename T>
 void giaiPhuongTrinh(int dang) {
     T a, b;
 
     cout << "Nhap a: ";
-    cin >> a;
+    if (!readCoefficient(a)) {
+        cout << "Du lieu khong hop le.\n";
+        return;
+    }
     cout << "Nhap b: ";
-    cin >> b;
+    if (!readCoefficient(b)) {
+        cout << "Du lieu khong hop le.\n";
+        return;
+    }
 
     if (!cin) {
         cout << "Du lieu khong hop le.\n";
         return;
     }
 
-    PhuongTrinh<T> p;
+    using Coefficient = conditional_t<is_same_v<T, int>, long long, T>;
+    PhuongTrinh<Coefficient> p;
     p.a = a;
     p.b = b;
 
@@ -26,9 +54,15 @@ void giaiPhuongTrinh(int dang) {
         T c, d;
 
         cout << "Nhap c: ";
-        cin >> c;
+        if (!readCoefficient(c)) {
+            cout << "Du lieu khong hop le.\n";
+            return;
+        }
         cout << "Nhap d: ";
-        cin >> d;
+        if (!readCoefficient(d)) {
+            cout << "Du lieu khong hop le.\n";
+            return;
+        }
 
         if (!cin) {
             cout << "Du lieu khong hop le.\n";
@@ -43,17 +77,27 @@ void giaiPhuongTrinh(int dang) {
             }
         }
 
-        p.a = a - c;
-        p.b = b - d;
+        p.a = static_cast<Coefficient>(a) - static_cast<Coefficient>(c);
+        p.b = static_cast<Coefficient>(b) - static_cast<Coefficient>(d);
     }
 
     p.solve();
 
-    if (p.type == 0) cout << "Phuong trinh co vo so nghiem.\n";
-    else if (p.type == 1) cout << "Phuong trinh vo nghiem.\n";
+    ostringstream resultText;
+    if (p.type == 0) resultText << "Phuong trinh co vo so nghiem.\n";
+    else if (p.type == 1) resultText << "Phuong trinh vo nghiem.\n";
     else if (p.type == 2) {
-        cout << "Phuong trinh co nghiem duy nhat:\nx = " << p.x1 << '\n';
+        resultText << "Phuong trinh co nghiem duy nhat:\nx = " << p.x1 << '\n';
     }
+    else resultText << "Ma tran he so suy bien.\n";
+    cout << resultText.str();
+    ofstream historyFile("equation_history.txt", ios::app);
+    if (historyFile) {
+        historyFile << "Dang " << dang << ": a = " << a << "; b = " << b;
+        if (dang == 2) historyFile << "; a-c = " << p.a << "; b-d = " << p.b;
+        historyFile << '\n' << resultText.str() << '\n';
+    }
+    else cout << "Khong ghi duoc lich su.\n";
 }
 
 int main() {
@@ -72,18 +116,20 @@ int main() {
         cout << "2. So thuc\n";
         cout << "3. Phan so\n";
         cout << "4. Ma tran\n";
+        cout << "5. Hon so\n";
+        cout << "6. So phuc\n";
         cout << "0. Thoat\n";
         cout << "Chon dang so: ";
 
         int chon;
-        if (!(cin >> chon)) {
+        if (!readCoefficient(chon)) {
             if (cin.eof()) break;
             cout << "Lua chon khong hop le.\n";
             continue;
         }
 
         if (chon == 0) break;
-        if (chon < 1 || chon > 4) {
+        if (chon < 1 || chon > 6) {
             cout << "Lua chon khong hop le.\n";
             continue;
         }
@@ -93,12 +139,13 @@ int main() {
         cout << "Chon dang phuong trinh: ";
 
         int dang;
-        if (!(cin >> dang) || (dang != 1 && dang != 2)) {
+        if (!readCoefficient(dang) || (dang != 1 && dang != 2)) {
             cout << "Lua chon khong hop le.\n";
             continue;
         }
 
-        switch (chon) {
+        try {
+          switch (chon) {
             case 1:
                 giaiPhuongTrinh<int>(dang);
                 break;
@@ -111,13 +158,20 @@ int main() {
                 break;
             case 4:
                 cout << "Nhap cac ma tran cung cap (1-4), cac phan tu theo tung hang.\n";
-                try {
-                    giaiPhuongTrinh<MaTran>(dang);
-                }
-                catch (const invalid_argument& e) {
-                    cout << e.what() << '\n';
-                }
+                giaiPhuongTrinh<MaTran>(dang);
                 break;
+            case 5:
+                cout << "Moi hon so nhap phan nguyen, tu so va mau so.\n";
+                giaiPhuongTrinh<HonSo>(dang);
+                break;
+            case 6:
+                cout << "Moi so phuc nhap phan thuc va phan ao.\n";
+                giaiPhuongTrinh<SoPhuc>(dang);
+                break;
+          }
+        }
+        catch (const exception& e) {
+            cout << e.what() << '\n';
         }
     }
     return 0;

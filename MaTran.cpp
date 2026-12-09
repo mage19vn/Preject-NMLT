@@ -11,6 +11,8 @@ MaTran::MaTran() {
 }
 
 MaTran::MaTran(int cap) {
+    if (cap < 1 || cap > 4)
+        throw invalid_argument("Cap ma tran phai tu 1 den 4");
     capMaTran = cap;
 
     for (int i = 0; i < 4; i++) {
@@ -23,13 +25,17 @@ MaTran::MaTran(int cap) {
 istream& operator>>(istream& in, MaTran& mt) {
     do {
         cout << "Nhap cap ma tran (1-4): ";
-        in >> mt.capMaTran;
+        if (!(in >> mt.capMaTran)) return in;
         if (mt.capMaTran < 1 || mt.capMaTran > 4) cout << "Khong hop le! Vui long nhap lai: \n";
     } while (mt.capMaTran < 1 || mt.capMaTran > 4);
     cout << "Nhap ma tran: \n"; //nhập theo từng hàng
     for (int i = 0; i < mt.capMaTran; i++) {
         for (int j = 0; j < mt.capMaTran; j++) {
-            in >> mt.a[i][j];
+            if (!(in >> mt.a[i][j])) return in;
+            if (!isfinite(mt.a[i][j])) {
+                in.setstate(ios::failbit);
+                return in;
+            }
         }
     }
 
@@ -51,8 +57,7 @@ MaTran MaTran::operator+(const MaTran& mt) {
     MaTran kq;
 
     if(capMaTran != mt.capMaTran){
-        cout << "Hai ma tran khong cung cap.\n";
-        return kq;
+        throw invalid_argument("Hai ma tran khong cung cap.");
     }
 
     kq.capMaTran = capMaTran;
@@ -70,8 +75,7 @@ MaTran MaTran::operator-(const MaTran& mt) {
     MaTran kq;
 
     if(capMaTran != mt.capMaTran) {
-        cout << "Hai ma tran khong cung cap.\n";
-        return kq;
+        throw invalid_argument("Hai ma tran khong cung cap.");
     }
 
     kq.capMaTran = capMaTran;
@@ -89,8 +93,7 @@ MaTran MaTran::operator*(const MaTran& mt) {
     MaTran kq;
 
     if(capMaTran != mt.capMaTran) {
-        cout << "Hai ma tran khong cung cap.\n";
-        return kq;
+        throw invalid_argument("Hai ma tran khong cung cap.");
     }
 
     kq.capMaTran = capMaTran;
@@ -142,8 +145,7 @@ MaTran MaTran::NghichDao() {
     double det = DinhThuc();
 
     if (fabs(det) < 1e-9) {
-        cout << "Ma tran khong kha ngich \n";
-        return kq;
+        throw runtime_error("Ma tran khong kha ngich");
     }
 
     kq.capMaTran = capMaTran;
@@ -177,7 +179,7 @@ MaTran MaTran::NghichDao() {
 
             if ((i + j) % 2 != 0) phuHop = -phuHop;
 
-            kq.a[j][i] = phuHop/det;
+            kq.a[j][i] = phuHop/det + 0.0;
         }
     }
 
